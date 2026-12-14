@@ -147,7 +147,13 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const [activeEnfant, setActiveEnfant] = useState<any | null>(null);
   const [profilEleve, setProfilEleve] = useState<any | null>(null);
 
+  const isAdminRole = ["SUPER_ADMIN", "ADMIN", "DIRECTEUR_GENERAL", "DIRECTEUR", "COMPTABLE"].includes(userRole);
   const isParentViewingEleve = userRole === "PARENT" && pathname.startsWith("/dashboard/eleve");
+  const isAdminViewingEleve = isAdminRole && pathname.startsWith("/dashboard/eleve") && !!searchParams.get("eleveId");
+  const activeParentId = searchParams.get("parentId") || "";
+  const isAdminViewingParent = isAdminRole && pathname.startsWith("/dashboard/parent") && !!activeParentId;
+  const isViewingEleve = isParentViewingEleve || isAdminViewingEleve;
+  const isViewingParent = isAdminViewingParent;
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -158,10 +164,16 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     }
   }, [status, session, router]);
 
-  // Récupérer la liste des enfants si le compte est PARENT
+  // R?cup?rer la liste des enfants si le compte est PARENT ou admin visualisant un parent
   useEffect(() => {
-    if (userRole === "PARENT") {
-      fetch("/api/parent/enfants")
+    const parentIdParam = searchParams.get("parentId");
+    const canLoadChildren = userRole === "PARENT" || (["SUPER_ADMIN","ADMIN","DIRECTEUR_GENERAL","DIRECTEUR","COMPTABLE"].includes(userRole) && pathname.startsWith("/dashboard/parent") && !!parentIdParam);
+    if (canLoadChildren) {
+      if (parentIdParam && userRole !== "PARENT") {
+        document.cookie = `active_parent_id=${parentIdParam}; path=/; max-age=86400`;
+      }
+      const url = parentIdParam && userRole !== "PARENT" ? `/api/parent/enfants?parentId=${parentIdParam}` : "/api/parent/enfants";
+      fetch(url)
         .then((res) => (res.ok ? res.json() : []))
         .then((data) => {
           if (Array.isArray(data)) {
@@ -179,7 +191,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         })
         .catch(() => {});
     }
-  }, [userRole, searchParams]);
+  }, [userRole, searchParams, pathname]);
 
   // Récupérer la photo de profil de l'élève connecté
   useEffect(() => {
@@ -196,13 +208,13 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   }, [userRole]);
 
   // Photo à afficher dans la barre supérieure / le menu
-  const photoCourante = isParentViewingEleve
+  const photoCourante = isViewingEleve
     ? activeEnfant?.photo_url || null
     : userRole === "ELEVE"
       ? profilEleve?.photo_url || null
       : (session?.user as any)?.image || null;
 
-  const nomCourant = isParentViewingEleve
+  const nomCourant = isViewingEleve
     ? `${activeEnfant?.prenom || ""} ${activeEnfant?.nom || ""}`.trim()
     : userRole === "ELEVE"
       ? `${profilEleve?.prenom || ""} ${profilEleve?.nom || ""}`.trim()
@@ -227,9 +239,13 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   }
 
   const getMenuItems = () => {
-    // Si parent en train de consulter le compte de son enfant, on affiche le menu ELEVE
-    if (isParentViewingEleve) {
+    // Si parent/admin consulte le compte d'un ?l?ve, afficher le menu ELEVE
+    if (isViewingEleve) {
       return menuItems.ELEVE;
+    }
+    // Si admin/comptable consulte un compte parent
+    if (isViewingParent) {
+      return menuItems.PARENT;
     }
 
     const roleMap: Record<string, any> = {
@@ -269,7 +285,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between p-4 border-b">
             {sidebarOpen ? (
-              <Link href={isParentViewingEleve ? "/dashboard/eleve" : "/dashboard"} className="flex items-center gap-2">
+              <Link href={isViewingEleve ? "/dashboard/eleve" : (isViewingParent ? "/dashboard/parent" : "/dashboard")} className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                   <Image
                     src="/img/logo.jpg"
@@ -292,22 +308,22 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* En-tête spécial si le parent consulte le compte de son enfant */}
-          {isParentViewingEleve && sidebarOpen && (
+          {/* En-t?te sp?cial : consultation d'un compte enfant */}
+          {isViewingEleve && sidebarOpen && (
             <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-100">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1">
-                  <UserCheck className="w-3.5 h-3.5" /> Compte Enfant
+                  <UserCheck className="w-3.5 h-3.5" /> Compte ?l?ve
                 </span>
                 <Link
-                  href="/dashboard/parent"
+                  href={isParentViewingEleve ? "/dashboard/parent" : (userRole === "COMPTABLE" ? "/dashboard/comptable" : "/dashboard/admin")}
                   className="text-[11px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 bg-white px-2 py-0.5 rounded shadow-xs"
-                  title="Revenir à l'espace parent"
+                  title="Revenir ? l'espace pr?c?dent"
                 >
                   <ArrowLeft className="w-3 h-3" /> Quitter
                 </Link>
               </div>
-
-              {activeEnfant ? (
+{activeEnfant ? (
                 <div className="flex items-center gap-2">
                   {activeEnfant.photo_url ? (
                     <img
@@ -356,8 +372,11 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
           <nav className="flex-1 overflow-y-auto p-4">
             {items.map((item) => {
               const active = isActive(item.href);
-              const eleveQuery = isParentViewingEleve && activeEnfant ? `?eleveId=${activeEnfant.eleve_id || activeEnfant.id}` : "";
-              const targetHref = isParentViewingEleve ? `${item.href}${eleveQuery}` : item.href;
+              const parentIdParam = searchParams.get("parentId");
+              const eleveIdParam = searchParams.get("eleveId") || (activeEnfant ? (activeEnfant.eleve_id || activeEnfant.id) : "");
+              const eleveQuery = isViewingEleve && eleveIdParam ? `?eleveId=${eleveIdParam}` : "";
+              const parentQuery = isViewingParent && parentIdParam ? `?parentId=${parentIdParam}` : "";
+              const targetHref = isViewingEleve ? `${item.href}${eleveQuery}` : (isViewingParent ? `${item.href}${parentQuery}` : item.href);
 
               return (
                 <div key={item.name}>
@@ -373,7 +392,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
                   </Link>
 
                   {/* Liens directs vers chaque enfant dans l'espace parent */}
-                  {!isParentViewingEleve && userRole === "PARENT" && item.href === "/dashboard/parent/enfants" && enfantsParent.length > 0 && sidebarOpen && (
+                  {!isViewingEleve && !isViewingParent && userRole === "PARENT" && item.href === "/dashboard/parent/enfants" && enfantsParent.length > 0 && sidebarOpen && (
                     <div className="ml-5 pl-2 border-l-2 border-blue-100 my-1 space-y-1">
                       {enfantsParent.map((enf) => {
                         const childId = enf.eleve_id || enf.id;

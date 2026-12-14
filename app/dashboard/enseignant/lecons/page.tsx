@@ -236,7 +236,7 @@ export default function EnseignantLeconsPage() {
         <div className="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
           <div className="relative w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-900" />
-            <input type="text" placeholder="Rechercher une leçon..." className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input type="text" placeholder="Rechercher une leçon..." className="w-full pl-9 pr-4 py-2 border border-gray-400 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-900" />
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-900">
             <span>{lecons.length} leçon(s)</span>

@@ -14,7 +14,8 @@ export async function GET() {
         reinscription_total_versement,
         reinscription_premier_versement,
         reinscription_deuxieme_versement,
-        reinscription_troisieme_versement
+        reinscription_troisieme_versement,
+        COALESCE(fournitures_obligatoires, true) as fournitures_obligatoires
       FROM classes 
       ORDER BY niveau, nom
     `);

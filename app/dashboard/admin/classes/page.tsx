@@ -34,6 +34,7 @@ interface Classe {
   capacite: number;
   effectif: number;
   frais_inscription: number;
+  fournitures_obligatoires: boolean;
   statut: "active" | "inactive";
   horaires: string;
   // Versements pour les préinscriptions
@@ -70,6 +71,13 @@ interface Notification {
   message: string;
 }
 
+interface FournitureObligatoire {
+  id: number;
+  nom: string;
+  prix_unitaire: number;
+  niveaux_cibles: string[];
+}
+
 export default function GestionClassesPage() {
   const [classes, setClasses] = useState<Classe[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,6 +96,7 @@ export default function GestionClassesPage() {
     niveau: "",
     capacite_max: 30,
     frais_inscription: 0,
+    fournitures_obligatoires: true,
     // Préinscriptions
     premier_versement: 0,
     deuxieme_versement: 0,
@@ -104,6 +113,8 @@ export default function GestionClassesPage() {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [classeToDelete, setClasseToDelete] = useState<{ id: number; nom: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [fournituresObligatoires, setFournituresObligatoires] = useState<FournitureObligatoire[]>([]);
+  const [loadingFournitures, setLoadingFournitures] = useState(false);
 
   const itemsPerPage = 10;
   const elevesPerPage = 8;
@@ -140,6 +151,32 @@ export default function GestionClassesPage() {
   useEffect(() => {
     fetchClasses();
   }, []);
+
+  useEffect(() => {
+    if (!showForm || fournituresObligatoires.length > 0 || loadingFournitures) return;
+    const load = async () => {
+      setLoadingFournitures(true);
+      try {
+        const res = await fetch('/api/public/librairie_niveau');
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setFournituresObligatoires(
+            data.map((item: any) => ({
+              id: Number(item.id),
+              nom: item.nom || 'Fourniture sans nom',
+              prix_unitaire: Number(item.prix_unitaire) || 0,
+              niveaux_cibles: Array.isArray(item.niveaux_cibles) ? item.niveaux_cibles : [],
+            }))
+          );
+        }
+      } catch (e) {
+        console.error('Erreur chargement fournitures obligatoires:', e);
+      } finally {
+        setLoadingFournitures(false);
+      }
+    };
+    load();
+  }, [showForm, fournituresObligatoires.length, loadingFournitures]);
 
   const fetchClasses = async () => {
     setLoading(true);
@@ -234,6 +271,7 @@ export default function GestionClassesPage() {
           niveau: "",
           capacite_max: 30,
           frais_inscription: 0,
+          fournitures_obligatoires: true,
           premier_versement: 0,
           deuxieme_versement: 0,
           troisieme_versement: 0,
@@ -271,6 +309,7 @@ export default function GestionClassesPage() {
         'Capacité': c.capacite || 0,
         'Taux remplissage': c.capacite > 0 ? `${Math.round(((c.effectif || 0) / c.capacite) * 100)}%` : 'N/A',
         'Frais scolarité': `${(c.frais_inscription || 0).toLocaleString()} GNF`,
+        'Fournitures obligatoires': c.fournitures_obligatoires !== false ? 'Oui' : 'Non',
         '1er Versement': `${(c.premier_versement || 0).toLocaleString()} GNF`,
         '2ème Versement': `${(c.deuxieme_versement || 0).toLocaleString()} GNF`,
         '3ème Versement': `${(c.troisieme_versement || 0).toLocaleString()} GNF`,
@@ -337,6 +376,16 @@ export default function GestionClassesPage() {
   const totalCapacite = classes.reduce((acc, c) => acc + (c.capacite || 0), 0);
   const tauxRemplissageGlobal = totalCapacite > 0 ? Math.round((totalEleves / totalCapacite) * 100) : 0;
 
+  const getDefaultQtyFourniture = (nom: string) =>
+    nom.includes('Tenue scolaire') || nom.includes('Ramette') ? 2 : 1;
+  const fournituresPourNiveau = formData.niveau
+    ? fournituresObligatoires.filter((f) => (f.niveaux_cibles || []).includes(formData.niveau))
+    : [];
+  const totalFournituresNiveau = fournituresPourNiveau.reduce(
+    (sum, f) => sum + f.prix_unitaire * getDefaultQtyFourniture(f.nom),
+    0
+  );
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -397,10 +446,15 @@ export default function GestionClassesPage() {
               niveau: "",
               capacite_max: 30,
               frais_inscription: 0,
+              fournitures_obligatoires: true,
               premier_versement: 0,
               deuxieme_versement: 0,
               troisieme_versement: 0,
-              total_versement: 0
+              total_versement: 0,
+              reinscription_premier_versement: 0,
+              reinscription_deuxieme_versement: 0,
+              reinscription_troisieme_versement: 0,
+              reinscription_total_versement: 0
             });
             setShowForm(true);
           }} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2">
@@ -480,6 +534,7 @@ export default function GestionClassesPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Effectif</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Taux remplissage</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Frais scolarité</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Fournitures</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Plan paiement inscription</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Plan paiement réinscription</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-900 uppercase">Statut</th>
@@ -519,6 +574,17 @@ export default function GestionClassesPage() {
                       <div className="flex items-center gap-1">
                         <span className="font-mono text-sm font-bold text-black">{classe.frais_inscription?.toLocaleString()} GNF</span>
                       </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      {classe.fournitures_obligatoires !== false ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
+                          <CheckCircle className="w-3 h-3" /> Incluses
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">
+                          <XCircle className="w-3 h-3" /> Non incluses
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       <div className="space-y-1">
@@ -574,6 +640,7 @@ export default function GestionClassesPage() {
                             niveau: classe.niveau || "",
                             capacite_max: classe.capacite || 30,
                             frais_inscription: classe.frais_inscription || 0,
+                            fournitures_obligatoires: classe.fournitures_obligatoires !== false,
                             // ⭐ Préinscriptions
                             premier_versement: classe.premier_versement || 0,
                             deuxieme_versement: classe.deuxieme_versement || 0,
@@ -841,6 +908,75 @@ export default function GestionClassesPage() {
                 <p className="text-xs text-gray-900 mt-1">
                   Montant total des frais de scolarité pour cette classe
                 </p>
+              </div>
+
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.fournitures_obligatoires}
+                    onChange={(e) => setFormData({ ...formData, fournitures_obligatoires: e.target.checked })}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
+                  />
+                  <div>
+                    <span className="block text-sm font-semibold text-gray-900">
+                      Inclure les frais de fournitures obligatoires
+                    </span>
+                    <span className="block text-xs text-gray-700 mt-1">
+                      Lorsque cette case est cochée, les fournitures obligatoires du niveau sont automatiquement ajoutées aux frais lors de l'inscription et de la réinscription pour cette classe. Décochez-la si cette classe ne doit pas recevoir ces frais de fournitures.
+                    </span>
+                  </div>
+                </label>
+
+                <div className={`mt-4 rounded-lg border bg-white p-3 ${formData.fournitures_obligatoires ? 'border-amber-200' : 'border-gray-200 opacity-70'}`}>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <p className="text-sm font-medium text-gray-900">
+                      Fournitures obligatoires {formData.niveau ? `(${formData.niveau})` : ''}
+                    </p>
+                    {formData.niveau && (
+                      <span className="text-xs font-semibold text-amber-700">
+                        Total: {totalFournituresNiveau.toLocaleString()} GNF
+                      </span>
+                    )}
+                  </div>
+
+                  {!formData.niveau ? (
+                    <p className="text-xs text-gray-600">Sélectionnez un niveau pour afficher la liste des fournitures et les prix.</p>
+                  ) : loadingFournitures ? (
+                    <p className="text-xs text-gray-600">Chargement des fournitures...</p>
+                  ) : fournituresPourNiveau.length === 0 ? (
+                    <p className="text-xs text-gray-600">Aucune fourniture obligatoire configurée pour ce niveau.</p>
+                  ) : (
+                    <div className="max-h-48 overflow-y-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b text-left text-gray-600">
+                            <th className="py-1 pr-2 font-medium">Fourniture</th>
+                            <th className="py-1 pr-2 font-medium text-center">Qté</th>
+                            <th className="py-1 pr-2 font-medium text-right">Prix unitaire</th>
+                            <th className="py-1 font-medium text-right">Sous-total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {fournituresPourNiveau.map((f) => {
+                            const qte = getDefaultQtyFourniture(f.nom);
+                            return (
+                              <tr key={f.id} className="border-b last:border-0">
+                                <td className="py-1 pr-2 text-gray-900">{f.nom}</td>
+                                <td className="py-1 pr-2 text-center text-gray-700">{qte}</td>
+                                <td className="py-1 pr-2 text-right text-gray-700">{f.prix_unitaire.toLocaleString()} GNF</td>
+                                <td className="py-1 text-right font-medium text-gray-900">{(f.prix_unitaire * qte).toLocaleString()} GNF</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  <p className="mt-2 text-[11px] text-gray-500">
+                    * Liste basée sur les fournitures obligatoires configurées (librairie, niveaux ciblés). Les quantités affichées correspondent aux quantités par défaut appliquées à l'inscription/réinscription.
+                  </p>
+                </div>
               </div>
 
               {/* ⭐ Plan de paiement avec 3 versements */}

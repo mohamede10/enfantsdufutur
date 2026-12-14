@@ -295,7 +295,7 @@ export default function NouveauDevoirPage() {
                 name="classe_id"
                 value={formData.classe_id}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm bg-gray-50"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm bg-gray-50 text-gray-900"
                 required
                 disabled={submitLoading || success}
               >
@@ -326,7 +326,7 @@ export default function NouveauDevoirPage() {
                 value={formData.date_limite}
                 onChange={handleChange}
                 min={new Date().toISOString().split("T")[0]}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm bg-gray-50"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm bg-gray-50 text-gray-900"
                 required
                 disabled={submitLoading || success}
               />
@@ -341,7 +341,7 @@ export default function NouveauDevoirPage() {
               value={formData.titre}
               onChange={handleChange}
               placeholder="Ex: Exercices d'algèbre (Page 45)"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm text-gray-900"
               required
               disabled={submitLoading || success}
             />
@@ -420,7 +420,7 @@ export default function NouveauDevoirPage() {
               onChange={handleChange}
               rows={6}
               placeholder="Détaillez le travail à effectuer..."
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm resize-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm resize-none text-gray-900"
               disabled={submitLoading || success}
             />
           </div>

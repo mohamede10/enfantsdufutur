@@ -2,36 +2,40 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
-// Routes protégées et rôles autorisés
+// Routes prot?g?es et r?les autoris?s
+const ADMIN_ACCESS = ["SUPER_ADMIN", "ADMIN", "DIRECTEUR_GENERAL", "DIRECTEUR", "COMPTABLE"];
 const routeRoles: Record<string, string[]> = {
-  // Routes spécifiques
-  "/dashboard/admin_cantine": ["ADMIN_CANTINE"],
-  "/admin_cantine": ["ADMIN_CANTINE"],
+  // Routes sp?cifiques
+  "/dashboard/admin_cantine": ["ADMIN_CANTINE", ...ADMIN_ACCESS],
+  "/admin_cantine": ["ADMIN_CANTINE", ...ADMIN_ACCESS],
 
-  "/dashboard/admin_transport": ["ADMIN_TRANSPORT"],
-  "/admin_transport": ["ADMIN_TRANSPORT"],
+  "/dashboard/admin_transport": ["ADMIN_TRANSPORT", ...ADMIN_ACCESS],
+  "/admin_transport": ["ADMIN_TRANSPORT", ...ADMIN_ACCESS],
 
-  "/dashboard/admin_bibliotheque": ["ADMIN_BIBLIOTHEQUE"],
-  "/admin_bibliotheque": ["ADMIN_BIBLIOTHEQUE"],
+  "/dashboard/admin_bibliotheque": ["ADMIN_BIBLIOTHEQUE", ...ADMIN_ACCESS],
+  "/admin_bibliotheque": ["ADMIN_BIBLIOTHEQUE", ...ADMIN_ACCESS],
 
-  "/dashboard/admin_librairie": ["ADMIN_LIBRAIRIE"],
-  "/admin_librairie": ["ADMIN_LIBRAIRIE"],
+  "/dashboard/admin_librairie": ["ADMIN_LIBRAIRIE", ...ADMIN_ACCESS],
+  "/admin_librairie": ["ADMIN_LIBRAIRIE", ...ADMIN_ACCESS],
 
-  "/dashboard/parent": ["PARENT"],
-  "/parent": ["PARENT"],
+  "/dashboard/parent": ["PARENT", ...ADMIN_ACCESS],
+  "/parent": ["PARENT", ...ADMIN_ACCESS],
 
-  "/dashboard/eleve": ["ELEVE", "PARENT", "SUPER_ADMIN", "ADMIN"],
-  "/eleve": ["ELEVE", "PARENT", "SUPER_ADMIN", "ADMIN"],
+  "/dashboard/eleve": ["ELEVE", "PARENT", ...ADMIN_ACCESS],
+  "/eleve": ["ELEVE", "PARENT", ...ADMIN_ACCESS],
 
-  "/dashboard/enseignant": ["ENSEIGNANT"],
-  "/enseignant": ["ENSEIGNANT"],
+  "/dashboard/enseignant": ["ENSEIGNANT", ...ADMIN_ACCESS],
+  "/enseignant": ["ENSEIGNANT", ...ADMIN_ACCESS],
 
-  "/dashboard/directeur_etudes": ["DIRECTEUR_ETUDES"],
-  "/directeur_etudes": ["DIRECTEUR_ETUDES"],
+  "/dashboard/directeur_etudes": ["DIRECTEUR_ETUDES", ...ADMIN_ACCESS],
+  "/directeur_etudes": ["DIRECTEUR_ETUDES", ...ADMIN_ACCESS],
 
-  // Routes génériques (toujours en dernier)
-  "/dashboard/admin": ["SUPER_ADMIN", "COMPTABLE"],
-  "/admin": ["SUPER_ADMIN", "COMPTABLE"],
+  "/dashboard/directeur": ["DIRECTEUR_GENERAL", "DIRECTEUR", ...ADMIN_ACCESS],
+  "/directeur": ["DIRECTEUR_GENERAL", "DIRECTEUR", ...ADMIN_ACCESS],
+
+  // Routes g?n?riques (toujours en dernier)
+  "/dashboard/admin": ["SUPER_ADMIN", "COMPTABLE", "ADMIN", "DIRECTEUR_GENERAL", "DIRECTEUR"],
+  "/admin": ["SUPER_ADMIN", "COMPTABLE", "ADMIN", "DIRECTEUR_GENERAL", "DIRECTEUR"],
 };
 
 export default withAuth(

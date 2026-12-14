@@ -1,31 +1,14 @@
 // app/api/parent/enfants/route.ts - Version corrigée
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getParentSession } from "@/lib/parent-auth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-    }
-
-    const userEmail = session.user?.email;
-
-    // 1️⃣ Récupérer le parent
-    const parentResult = await query(`
-      SELECT id FROM parents WHERE utilisateur_id = (
-        SELECT id FROM utilisateurs WHERE email = $1
-      )
-    `, [userEmail]);
-
-    if (parentResult.rows.length === 0) {
-      return NextResponse.json({ error: "Parent non trouvé" }, { status: 404 });
-    }
-
-    const parentId = parentResult.rows[0].id;
+    const auth = await getParentSession(req);
+    if (auth.error) return auth.error;
+    const parentId = auth.parentId!;
 
     // Récupérer le total des remises accordées à ce parent
     const remisesResult = await query(`

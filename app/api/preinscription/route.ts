@@ -380,6 +380,7 @@ export async function POST(request: NextRequest) {
 
       // ⭐ 7. Créer le plan de paiement et les échéances
       // ⭐ Passer classeNom ET niveau pour la recherche
+      // Les fournitures obligatoires sont contrôlées côté client selon la classe (fournitures_obligatoires).
       await createPlanPaiement(preinscriptionId, enfant.niveau, enfant.classe, body);
 
       preinscriptions.push({

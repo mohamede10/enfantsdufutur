@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
     Users,
-    Eye,
+    Eye, ExternalLink,
     Loader2,
     Search,
     User,
@@ -847,6 +847,14 @@ export default function AdminParentsPage() {
                                                 title="Voir les détails"
                                             >
                                                 <Eye className="w-4 h-4" />
+                                            </button>
+
+                                            <button
+                                                onClick={() => { document.cookie = `active_parent_id=${parent.id}; path=/; max-age=86400`; window.location.href = `/dashboard/parent?parentId=${parent.id}`; }}
+                                                className="text-emerald-600 hover:text-emerald-800 transition p-1"
+                                                title="Acc?der au compte parent (sans mot de passe)"
+                                            >
+                                                <ExternalLink className="w-4 h-4" />
                                             </button>
                                             <button
                                                 onClick={() => openDeleteModal(parent)}

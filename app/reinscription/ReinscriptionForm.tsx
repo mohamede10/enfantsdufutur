@@ -37,6 +37,7 @@ interface Classe {
   reinscription_premier_versement: number;
   reinscription_deuxieme_versement: number;
   reinscription_troisieme_versement: number;
+  fournitures_obligatoires?: boolean;
 }
 
 interface Fourniture {
@@ -312,13 +313,17 @@ export default function ReinscriptionForm() {
   useEffect(() => {
     const newMandatory: { enfantId: string; article: Fourniture }[] = [];
     enfants.forEach(enfant => {
+      const classeSelectionnee = classes.find(c => c.nom === enfant.classe);
+      const fournituresIncluses = classeSelectionnee?.fournitures_obligatoires !== false;
+      if (!fournituresIncluses) return;
+
       const articles = mandatorySuppliesMap.get(enfant.niveau) || [];
       articles.forEach(art => {
         newMandatory.push({ enfantId: enfant.id, article: { ...art } });
       });
     });
     setMandatorySupplies(newMandatory);
-  }, [enfants, mandatorySuppliesMap]);
+  }, [enfants, mandatorySuppliesMap, classes]);
 
   // useEffect pour recalculer le total des obligatoires
   useEffect(() => {

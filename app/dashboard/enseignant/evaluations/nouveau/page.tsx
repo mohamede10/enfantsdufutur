@@ -324,7 +324,7 @@ export default function NouveauQCMPage() {
                   name="enseignement_id"
                   value={formData.enseignement_id}
                   onChange={handleFormChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm text-gray-900"
                   required
                 >
                   <option value="">Sélectionnez une classe</option>
@@ -346,7 +346,7 @@ export default function NouveauQCMPage() {
                   min="5"
                   value={formData.duree_minutes}
                   onChange={handleFormChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm text-gray-900"
                   required
                 />
               </div>
@@ -360,7 +360,7 @@ export default function NouveauQCMPage() {
                 value={formData.titre}
                 onChange={handleFormChange}
                 placeholder="Entrez le titre de l'évaluation"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 text-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 text-sm text-gray-900"
                 required
               />
             </div>
@@ -373,7 +373,7 @@ export default function NouveauQCMPage() {
                   name="date_debut"
                   value={formData.date_debut}
                   onChange={handleFormChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm text-gray-900"
                 />
               </div>
               <div className="space-y-2">
@@ -383,7 +383,7 @@ export default function NouveauQCMPage() {
                   name="date_fin"
                   value={formData.date_fin}
                   onChange={handleFormChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 bg-gray-50 text-sm text-gray-900"
                 />
               </div>
             </div>
@@ -399,7 +399,7 @@ export default function NouveauQCMPage() {
 
               {!fichier ? (
                 <div
-                  className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-400 transition cursor-pointer bg-gray-50 hover:bg-purple-50"
+                  className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-400 transition cursor-pointer bg-gray-50 hover:bg-purple-50 text-gray-900"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <input

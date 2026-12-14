@@ -328,7 +328,11 @@ export default function FinancesPage() {
         case "librairie":
           return n.includes("librairie");
         case "scolarite":
-          return n.includes("scolarite") || n.includes("mensualite");
+          // Les frais annuels d'inscription sont enregistrés avec
+          // type_frais='inscription'. On exclut la réinscription, qui a
+          // sa propre carte.
+          return n.includes("scolarite") || n.includes("mensualite")
+            || (n.includes("inscription") && !n.includes("reinscription"));
         case "inscription":
           return n.startsWith("inscription") || (n.includes("inscription") && !n.includes("reinscription"));
         case "reinscription":
@@ -369,6 +373,13 @@ export default function FinancesPage() {
     || 0;
   const scolariteRecette = getCategorieMontant("scolarite");
   const scolariteReste = Math.max(0, totalScolarite - scolariteRecette);
+
+  // ----- RÉINSCRIPTION -----
+  const totalReinscription = Number(finances.totalReinscription)
+    || Number(finances.totalAPayerReinscription)
+    || 0;
+  const reinscriptionRecette = getCategorieMontant("reinscription");
+  const reinscriptionReste = Math.max(0, totalReinscription - reinscriptionRecette);
 
   // ----- INSCRIPTIONS (Frais / Services optionnels à l'inscription) -----
   const totalInscriptions = Number(finances.totalAPayerInscription)
@@ -626,10 +637,13 @@ export default function FinancesPage() {
             </p>
           </div>
 
-          {/* 8. SCOLARITÉ (Nouveau) */}
+          {/* 8. SCOLARITÉ */}
           <div className="bg-gradient-to-br from-teal-50 to-emerald-100 rounded-xl p-4 border-l-4 border-teal-500 shadow-sm">
-            <p className="text-xs font-semibold text-teal-800 uppercase tracking-wide flex items-center gap-1 mb-2">
+            <p className="text-xs font-semibold text-teal-800 uppercase tracking-wide flex items-center gap-1">
               <GraduationCap className="w-3.5 h-3.5" /> Scolarité
+            </p>
+            <p className="text-[9px] text-teal-700 italic mb-2">
+              Frais annuels liés aux inscriptions
             </p>
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -652,7 +666,36 @@ export default function FinancesPage() {
             </p>
           </div>
 
-          {/* 9. SALAIRES (2 colonnes) */}
+          {/* 9. RÉINSCRIPTION */}
+          <div className="bg-gradient-to-br from-sky-50 to-blue-100 rounded-xl p-4 border-l-4 border-sky-500 shadow-sm">
+            <p className="text-xs font-semibold text-sky-800 uppercase tracking-wide flex items-center gap-1">
+              <RefreshCw className="w-3.5 h-3.5" /> Réinscription
+            </p>
+            <p className="text-[9px] text-sky-700 italic mb-2">
+              Frais annuels liés aux réinscriptions
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <p className="text-[10px] text-sky-600 uppercase font-semibold">Recettes</p>
+                <p className="text-sm font-bold text-sky-700">
+                  {formatMontant(reinscriptionRecette, loadingFinancesDetails && !financesDetails)}
+                </p>
+                <p className="text-[10px] text-sky-500">GNF</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-red-600 uppercase font-semibold">Reste</p>
+                <p className="text-sm font-bold text-red-700">
+                  {formatMontant(reinscriptionReste, loadingFinancesDetails && !financesDetails)}
+                </p>
+                <p className="text-[10px] text-red-500">GNF</p>
+              </div>
+            </div>
+            <p className="text-[10px] text-gray-500 mt-1.5 pt-1.5 border-t border-sky-200">
+              Total attendu : <span className="font-semibold text-gray-700">{totalReinscription.toLocaleString()} GNF</span>
+            </p>
+          </div>
+
+          {/* 10. SALAIRES (2 colonnes) */}
           <div className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-4 border-l-4 border-slate-600 shadow-sm sm:col-span-2">
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-semibold text-slate-800 uppercase tracking-wide flex items-center gap-1">
@@ -693,7 +736,7 @@ export default function FinancesPage() {
             </div>
           </div>
 
-          {/* 10. INSCRIPTIONS (Nouveau) */}
+          {/* 11. INSCRIPTIONS */}
           <div className="bg-gradient-to-br from-cyan-50 to-blue-100 rounded-xl p-4 border-l-4 border-cyan-500 shadow-sm">
             <p className="text-xs font-semibold text-cyan-800 uppercase tracking-wide flex items-center gap-1 mb-2">
               <FileText className="w-3.5 h-3.5" /> Inscriptions
@@ -719,7 +762,7 @@ export default function FinancesPage() {
             </p>
           </div>
 
-          {/* 11. REMISES FAMILLES (Nouveau) */}
+          {/* 12. REMISES FAMILLES */}
           <div className="bg-gradient-to-br from-fuchsia-50 to-purple-100 rounded-xl p-4 border-l-4 border-fuchsia-500 shadow-sm">
             <p className="text-xs font-semibold text-fuchsia-800 uppercase tracking-wide flex items-center gap-1 mb-2">
               <Users className="w-3.5 h-3.5" /> Remises Familles

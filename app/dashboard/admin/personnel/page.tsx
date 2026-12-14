@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from "react";
 import {
-  Plus, Edit, Trash2, Eye, Search,
+  Plus, Edit, Trash2, Eye, ExternalLink, Search,
   ChevronLeft, ChevronRight, Loader2,
   User, Users, Briefcase, CreditCard,
   Calendar, Phone, Mail, MapPin,
@@ -616,6 +616,38 @@ export default function GestionPersonnelPage() {
                       >
                         <Eye className="w-4 h-4" />
                       </button>
+
+                          <button
+                            onClick={() => {
+                              const role = ((agent.type || agent.role || '') + '').toUpperCase();
+                              const map = {
+                                'ENSEIGNANT': '/dashboard/enseignant',
+                                'DIRECTEUR_ETUDES': '/dashboard/directeur_etudes',
+                                'DIRECTEUR_GENERAL': '/dashboard/directeur',
+                                'DIRECTEUR': '/dashboard/directeur',
+                                'COMPTABLE': '/dashboard/comptable',
+                                'ADMIN_CANTINE': '/dashboard/admin_cantine',
+                                'CANTINE': '/dashboard/admin_cantine',
+                                'ADMIN_TRANSPORT': '/dashboard/admin_transport',
+                                'CHAUFFEUR': '/dashboard/admin_transport',
+                                'ADMIN_BIBLIOTHEQUE': '/dashboard/admin_bibliotheque',
+                                'ADMIN_LIBRAIRIE': '/dashboard/admin_librairie',
+                                'SURVEILLANT': '/dashboard/admin',
+                                'SECRETARIAT': '/dashboard/admin',
+                                'SUPER_ADMIN': '/dashboard/admin',
+                                'ADMIN': '/dashboard/admin'
+                              };
+                              const base = map[role] || '/dashboard/admin';
+                              const uid = agent.utilisateur_id || agent.user_id || agent.id;
+                              document.cookie = `impersonate_user_id=${uid}; path=/; max-age=86400`;
+                              document.cookie = `impersonate_role=${role}; path=/; max-age=86400`;
+                              window.location.href = `${base}?asUserId=${uid}&asRole=${encodeURIComponent(role)}`;
+                            }}
+                            className="text-emerald-600 hover:text-emerald-800 transition p-1"
+                            title="Acc?der au compte personnel (sans mot de passe)"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </button>
                       <button
                         onClick={() => openForm(agent)}
                         className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition"

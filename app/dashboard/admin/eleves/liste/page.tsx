@@ -7,6 +7,7 @@ import BadgeEleveModal from "@/components/BadgeEleveModal";
 import {
   Search,
   Eye,
+  ExternalLink,
   CheckCircle,
   XCircle,
   FileText,
@@ -415,6 +416,14 @@ export default function ListeElevesPage() {
                             title="Voir les détails"
                           >
                             <Eye className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            onClick={() => { document.cookie = `active_eleve_id=${eleve.id}; path=/; max-age=86400`; window.location.href = `/dashboard/eleve?eleveId=${eleve.id}`; }}
+                            className="text-emerald-600 hover:text-emerald-900 p-1 rounded hover:bg-emerald-50"
+                            title="Acc?der au compte ?l?ve (sans mot de passe)"
+                          >
+                            <ExternalLink className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => {

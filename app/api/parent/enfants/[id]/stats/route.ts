@@ -52,7 +52,7 @@ export async function GET(
     let hasAccess = false;
 
     // Si SUPER_ADMIN ou COMPTABLE, accès total
-    if (userRole === "SUPER_ADMIN" || userRole === "COMPTABLE") {
+    if (["SUPER_ADMIN","ADMIN","DIRECTEUR_GENERAL","DIRECTEUR","COMPTABLE"].includes(userRole)) {
       hasAccess = true;
     } else {
       // Vérifier que l'enfant appartient au parent

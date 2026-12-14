@@ -99,6 +99,39 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
   const [historique, setHistorique] = useState<HistoriquePaiement[]>([]);
   const [loadingHistorique, setLoadingHistorique] = useState(false);
   const [detailsFrais, setDetailsFrais] = useState<DetailsFraisRecu | null>(recu.details_frais || null);
+  const [parametresRecu, setParametresRecu] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let actif = true;
+    const chargerParametres = async () => {
+      try {
+        const res = await fetch("/api/parametres/public");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (actif) setParametresRecu(data || {});
+      } catch (error) {
+        console.error("Erreur chargement paramètres reçu:", error);
+      }
+    };
+    chargerParametres();
+    return () => {
+      actif = false;
+    };
+  }, []);
+
+  const identiteRecu = {
+    nom: parametresRecu.etablissement_nom || "École Internationale les Enfants du Futur",
+    sigle: parametresRecu.etablissement_sigle || "EIEF",
+    logo: parametresRecu.etablissement_logo || "/img/logo.jpg",
+    adresse: parametresRecu.etablissement_adresse || "Coyah-Sanoyah, Conakry-Guinée",
+    telephone: parametresRecu.etablissement_telephone || "628 84 84 37 — 611 24 24 92 — 628 52 73 57",
+    email: parametresRecu.etablissement_email || "",
+    devise: parametresRecu.devise || "GNF",
+    signature: parametresRecu.recu_signature || "Basile Fara OUENDENO",
+    piedPage: (parametresRecu.recu_pied_page || "Tout paiement effectué n'est ni remboursable ni échangeable.")
+      .replace(/^NB\s*:\s*/i, ""),
+  };
+  const devise = identiteRecu.devise;
 
   // États pour la confirmation de suppression
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -391,11 +424,11 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
         <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
           <h2 className="font-bold text-gray-900 flex items-center gap-2.5">
             <img
-              src="/img/logo.jpg"
-              alt="Logo EIEF"
+              src={identiteRecu.logo}
+              alt={`Logo ${identiteRecu.sigle}`}
               className="w-7 h-7 rounded-md object-cover border border-gray-200"
             />
-            <span className="text-lg font-extrabold text-blue-700">EIEF</span> — Reçu de Paiement
+            <span className="text-lg font-extrabold text-blue-700">{identiteRecu.sigle}</span> — Reçu de Paiement
           </h2>
           <div className="flex items-center gap-2">
             {/* ⭐ BOUTON SUPPRIMER LA FACTURE / LE PAIEMENT */}
@@ -440,8 +473,8 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
               >
                 <div className="header-brand" style={{ display: "flex", alignItems: "center", gap: "16px" }}>
                   <img
-                    src="/img/logo.jpg"
-                    alt="Logo EIEF"
+                    src={identiteRecu.logo}
+                    alt={`Logo ${identiteRecu.sigle}`}
                     className="logo-img"
                     style={{
                       width: "56px",
@@ -456,13 +489,14 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                   />
                   <div className="school-info">
                     <h1 style={{ fontSize: "19px", fontWeight: 700, letterSpacing: "-0.5px" }}>
-                      École Internationale les Enfants du Futur
+                      {identiteRecu.nom}
                     </h1>
                     <h4 style={{ fontSize: "12px", opacity: 0.9, marginTop: "2px" }}>
-                      Coyah-Sanoyah, Conakry-Guinée
+                      {identiteRecu.adresse}
                     </h4>
                     <p className="contacts" style={{ fontSize: "11px", opacity: 0.95, marginTop: "3px", fontWeight: 500 }}>
-                       Tél : 628 84 84 37 — 611 24 24 92 — 628 52 73 57
+                      Tél : {identiteRecu.telephone}
+                      {identiteRecu.email ? ` — ${identiteRecu.email}` : ""}
                     </p>
                   </div>
                 </div>
@@ -518,7 +552,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                       Montant total
                     </div>
                     <div className="amount" style={{ fontSize: "18px", fontWeight: 700, color: "#2563eb" }}>
-                      {montantTotalAuthoritatif.toLocaleString("fr-FR")} GNF
+                      {montantTotalAuthoritatif.toLocaleString("fr-FR")} {devise}
                     </div>
                   </div>
 
@@ -533,7 +567,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                       Montant payé
                     </div>
                     <div className="amount" style={{ fontSize: "18px", fontWeight: 700, color: "#15803d" }}>
-                      {montantPayeAuthoritatif.toLocaleString("fr-FR")} GNF
+                      {montantPayeAuthoritatif.toLocaleString("fr-FR")} {devise}
                     </div>
                   </div>
 
@@ -556,7 +590,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                       fontWeight: 700,
                       color: estSoldeAuthoritatif ? "#15803d" : "#dc2626"
                     }}>
-                      {resteAPayerAuthoritatif.toLocaleString("fr-FR")} GNF
+                      {resteAPayerAuthoritatif.toLocaleString("fr-FR")} {devise}
                     </div>
                   </div>
                 </div>
@@ -574,7 +608,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                           Désignation de la prestation
                         </th>
                         <th style={{ padding: "10px 14px", textAlign: "right", fontSize: "11px", textTransform: "uppercase", color: "#64748b", fontWeight: 700 }}>
-                          Montant (GNF)
+                          Montant ({devise})
                         </th>
                       </tr>
                     </thead>
@@ -585,7 +619,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                             {ligne.designation}
                           </td>
                           <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: "#2563eb" }}>
-                            {ligne.montant.toLocaleString("fr-FR")} GNF
+                            {ligne.montant.toLocaleString("fr-FR")} {devise}
                           </td>
                         </tr>
                       ))}
@@ -596,7 +630,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                           Total des prestations
                         </td>
                         <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: "#1e3a5f", fontSize: "15px" }}>
-                          {montantTotalAuthoritatif.toLocaleString("fr-FR")} GNF
+                          {montantTotalAuthoritatif.toLocaleString("fr-FR")} {devise}
                         </td>
                       </tr>
                     </tfoot>
@@ -685,7 +719,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                               #{index + 1}
                             </td>
                             <td style={{ padding: "8px 10px", textAlign: "right", fontWeight: 600, color: "#15803d" }}>
-                              {Number(p.montant).toLocaleString("fr-FR")} GNF
+                              {Number(p.montant).toLocaleString("fr-FR")} {devise}
                             </td>
                             <td style={{ padding: "8px 10px", textAlign: "center", fontSize: "11px", color: "#64748b" }}>
                               {MODE_LABELS[p.mode_paiement] || p.mode_paiement}
@@ -772,7 +806,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                       Le Directeur
                     </p>
                     <p className="signataire-name" style={{ fontSize: "14px", fontWeight: 700, color: "#1e3a5f", marginTop: "6px" }}>
-                      Basile Fara OUENDENO
+                      {identiteRecu.signature}
                     </p>
                   </div>
                 </div>
@@ -791,7 +825,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
                 }}
               >
                 <p className="note" style={{ fontSize: "11px", color: "#94a3b8", maxWidth: "320px", lineHeight: 1.4 }}>
-                  <span style={{ fontWeight: 700, color: "#1e3a5f" }}>NB : Tout paiement effectué n'est ni remboursable ni échangeable.</span>
+                  <span style={{ fontWeight: 700, color: "#1e3a5f" }}>NB : {identiteRecu.piedPage}</span>
                 </p>
                 <p className="date text-black" style={{ fontSize: "11px", color: "#94a3b8" }}>
                   Édité le {new Date().toLocaleDateString("fr-FR")}
@@ -820,7 +854,7 @@ export default function RecuPaiement({ recu, onClose, onDelete }: RecuPaiementPr
               <p className="text-sm text-gray-900">
                 Êtes-vous sûr de vouloir supprimer le paiement de{" "}
                 <strong className="text-gray-900 font-bold">
-                  {Number(recu.montant).toLocaleString("fr-FR")} GNF
+                  {Number(recu.montant).toLocaleString("fr-FR")} {devise}
                 </strong>{" "}
                 pour <strong className="text-gray-900">{recu.enfant || "cet élève"}</strong> ?
               </p>

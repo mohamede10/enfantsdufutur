@@ -30,13 +30,15 @@ export async function GET() {
         c.reinscription_premier_versement,
         c.reinscription_deuxieme_versement,
         c.reinscription_troisieme_versement,
-        c.reinscription_total_versement
+        c.reinscription_total_versement,
+        COALESCE(c.fournitures_obligatoires, true) as fournitures_obligatoires
       FROM classes c
       LEFT JOIN eleves e ON e.classe_id = c.id AND e.est_inscrit = true
       GROUP BY c.id, c.nom, c.niveau, c.salle, c.capacite_max, c.frais_inscription,
                c.premier_versement, c.deuxieme_versement, c.troisieme_versement, c.total_versement,
                c.reinscription_premier_versement, c.reinscription_deuxieme_versement,
-               c.reinscription_troisieme_versement, c.reinscription_total_versement
+               c.reinscription_troisieme_versement, c.reinscription_total_versement,
+               c.fournitures_obligatoires
       ORDER BY c.niveau, c.nom
     `);
 
@@ -56,7 +58,8 @@ export async function GET() {
       reinscription_deuxieme_versement: parseInt(c.reinscription_deuxieme_versement) || 0,
       reinscription_troisieme_versement: parseInt(c.reinscription_troisieme_versement) || 0,
       reinscription_total_versement: parseInt(c.reinscription_total_versement) || 0,
-      frais_inscription: parseInt(c.frais_inscription) || 0
+      frais_inscription: parseInt(c.frais_inscription) || 0,
+      fournitures_obligatoires: c.fournitures_obligatoires !== false
     }));
 
     return NextResponse.json(classes);
@@ -90,7 +93,8 @@ export async function POST(request: NextRequest) {
       reinscription_premier_versement,
       reinscription_deuxieme_versement,
       reinscription_troisieme_versement,
-      reinscription_total_versement
+      reinscription_total_versement,
+      fournitures_obligatoires
     } = body;
 
     if (!nom || !niveau) {
@@ -117,15 +121,17 @@ export async function POST(request: NextRequest) {
         nom, niveau, salle, capacite_max, frais_inscription, annee_scolaire_id,
         premier_versement, deuxieme_versement, troisieme_versement, total_versement,
         reinscription_premier_versement, reinscription_deuxieme_versement,
-        reinscription_troisieme_versement, reinscription_total_versement
+        reinscription_troisieme_versement, reinscription_total_versement,
+        fournitures_obligatoires
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
       RETURNING id
     `, [
       nom, niveau, salle || null, capacite_max || 30, frais_inscription, anneeId,
       premier_versement, deuxieme_versement, troisieme_versement, total_versement,
       reinscription_premier_versement, reinscription_deuxieme_versement,
-      reinscription_troisieme_versement, reinscription_total_versement
+      reinscription_troisieme_versement, reinscription_total_versement,
+      fournitures_obligatoires !== false
     ]);
 
     return NextResponse.json({ 
@@ -164,7 +170,8 @@ export async function PUT(request: NextRequest) {
       reinscription_premier_versement,
       reinscription_deuxieme_versement,
       reinscription_troisieme_versement,
-      reinscription_total_versement
+      reinscription_total_versement,
+      fournitures_obligatoires
     } = body;
 
     if (!id || !nom || !niveau) {
@@ -193,13 +200,15 @@ export async function PUT(request: NextRequest) {
         reinscription_premier_versement = $10,
         reinscription_deuxieme_versement = $11,
         reinscription_troisieme_versement = $12,
-        reinscription_total_versement = $13
-      WHERE id = $14
+        reinscription_total_versement = $13,
+        fournitures_obligatoires = $14
+      WHERE id = $15
     `, [
       nom, niveau, salle || null, capacite_max || 30, frais_inscription,
       premier_versement, deuxieme_versement, troisieme_versement, total_versement,
       reinscription_premier_versement, reinscription_deuxieme_versement,
       reinscription_troisieme_versement, reinscription_total_versement,
+      fournitures_obligatoires !== false,
       id
     ]);
 
